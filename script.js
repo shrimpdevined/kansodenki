@@ -1,223 +1,189 @@
-// --- URL Resolver: Ensures paths resolve across custom domains and subpaths ---
-function getComponentUrl(relativePath) {
-    return new URL(relativePath, window.location.href).href;
-}
+/* ===================================================
+   KANSO DENKI — Site behaviour
 
-// --- Component Loader ---
-async function loadComponent(targetSelector, relativePath) {
-    const el = document.querySelector(targetSelector);
-    if (!el) {
-        console.error(`Target selector "${targetSelector}" not found in DOM.`);
-        return false;
+   All content lives in index.html, so nothing here is
+   required to fetch fragments over the network. The page
+   is routed with the URL hash (#home, #products, ...).
+   =================================================== */
+(function () {
+    'use strict';
+
+    const PAGES = ['home', 'products', 'about', 'contact'];
+    const prefersReducedMotion = typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : { matches: false };
+
+    /* --- URL Hash Routing --- */
+    function currentPage() {
+        const hash = window.location.hash.replace(/^#\/?/, '').trim().toLowerCase();
+        return PAGES.includes(hash) ? hash : 'home';
     }
 
-    const fullUrl = getComponentUrl(relativePath);
+    function navigateToHash() {
+        const page = currentPage();
 
-    try {
-        const res = await fetch(fullUrl, { cache: 'no-cache' });
-        if (!res.ok) {
-            throw new Error(`HTTP ${res.status} (${res.statusText || 'Not Found'})`);
-        }
-        // Modern fetch uses .text(), not .responseText()
-        const html = await res.text();
-        el.innerHTML = html;
-        return true;
-    } catch (err) {
-        console.error(`[Component Error] Failed to load "${relativePath}":`, err);
-
-        el.innerHTML = `
-            <div style="border: 1px solid #ff0055; background: rgba(255,0,85,0.15); color: #ff0055; padding: 16px; margin: 10px 0; font-family: monospace; font-size: 13px; line-height: 1.5; border-radius: 4px;">
-                <strong style="color: #00ffff;">[KANSO_LOAD_ERROR]</strong> Failed to load component: <code>${relativePath}</code><br>
-                <strong>Requested URL:</strong> <code>${fullUrl}</code><br>
-                <strong>Error:</strong> ${err.message}
-            </div>
-        `;
-        return false;
-    }
-}
-
-// --- Dynamic URL Hash Routing ---
-function navigateToHash() {
-    let rawHash = window.location.hash.replace(/^#/, '').trim();
-    let pageId = rawHash || 'home';
-
-    if (!document.getElementById(pageId + '-content')) {
-        pageId = 'home';
-    }
-
-    document.querySelectorAll('.page-content').forEach(section => {
-        section.classList.remove('active');
-    });
-    const targetContent = document.getElementById(pageId + '-content');
-    if (targetContent) {
-        targetContent.classList.add('active');
-    }
-
-    document.querySelectorAll('.page-title').forEach(title => {
-        title.classList.remove('active');
-    });
-    const targetTitle = document.getElementById(pageId + '-title');
-    if (targetTitle) {
-        targetTitle.classList.add('active');
-    }
-
-    document.querySelectorAll('.header-bar').forEach(bar => {
-        bar.classList.remove('active');
-    });
-    const targetBar = document.getElementById(pageId + '-bar');
-    if (targetBar) {
-        targetBar.classList.add('active');
-    }
-}
-
-window.addEventListener('hashchange', navigateToHash);
-
-// --- Telemetry Data & Switcher Logic ---
-const telemetryData = {
-    pico1: { 
-        cpuW: '13%', cpuV: '133 MHz', 
-        ramW: '2%', ramV: '264 KB', 
-        effW: '100%', effV: 'EXTREME', 
-        arch: 'Cortex-M0+ (Microcontroller)' 
-    },
-    pico2: { 
-        cpuW: '15%', cpuV: '150 MHz', 
-        ramW: '5%', ramV: '520 KB', 
-        effW: '95%', effV: 'HIGH', 
-        arch: 'Cortex-M33 / RISC-V (Microcontroller)' 
-    },
-    zero1: { 
-        cpuW: '50%', cpuV: '1.0 GHz', 
-        ramW: '50%', ramV: '512 MB', 
-        effW: '60%', effV: 'MODERATE', 
-        arch: 'ARM1176JZF-S (32-bit Linux)' 
-    },
-    zero2: { 
-        cpuW: '100%', cpuV: '1.0 GHz (Quad)', 
-        ramW: '50%', ramV: '512 MB', 
-        effW: '30%', effV: 'HEAVY', 
-        arch: 'ARM Cortex-A53 (64-bit Linux)' 
-    }
-};
-
-function initTelemetryWidget() {
-    const tabs = document.querySelectorAll('.comp-tab');
-    tabs.forEach(tab => {
-        tab.addEventListener('click', (e) => {
-            tabs.forEach(t => t.classList.remove('active'));
-            e.currentTarget.classList.add('active');
-
-            const board = e.currentTarget.getAttribute('data-board');
-            const data = telemetryData[board];
-            if (!data) return;
-
-            const cpuBar = document.getElementById('bar-cpu');
-            const cpuVal = document.getElementById('val-cpu');
-            const ramBar = document.getElementById('bar-ram');
-            const ramVal = document.getElementById('val-ram');
-            const effBar = document.getElementById('bar-eff');
-            const effVal = document.getElementById('val-eff');
-            const archVal = document.getElementById('val-arch');
-
-            if (cpuBar) cpuBar.style.width = data.cpuW;
-            if (cpuVal) cpuVal.innerText = data.cpuV;
-            if (ramBar) ramBar.style.width = data.ramW;
-            if (ramVal) ramVal.innerText = data.ramV;
-            if (effBar) effBar.style.width = data.effW;
-            if (effVal) effVal.innerText = data.effV;
-            if (archVal) archVal.innerText = data.arch;
-        });
-    });
-}
-
-// --- Mobile Navigation Click/Tap Toggle ---
-function initMobileMenu() {
-    const navWrapper = document.querySelector('.nav-wrapper');
-    const mainMenuBtn = document.querySelector('.main-wrapper');
-
-    if (mainMenuBtn && navWrapper) {
-        mainMenuBtn.addEventListener('click', (e) => {
-            if (window.innerWidth <= 900) {
-                e.preventDefault();
-                navWrapper.classList.toggle('menu-open');
+        document.querySelectorAll('.page-content').forEach(section => {
+            const isActive = section.id === page + '-content';
+            section.classList.toggle('active', isActive);
+            if (isActive) {
+                section.setAttribute('aria-current', 'page');
+            } else {
+                section.removeAttribute('aria-current');
             }
         });
 
-        document.querySelectorAll('.sub-wrapper').forEach(subLink => {
-            subLink.addEventListener('click', () => {
-                if (window.innerWidth <= 900) {
-                    navWrapper.classList.remove('menu-open');
-                }
+        document.querySelectorAll('.page-title').forEach(title => {
+            title.classList.toggle('active', title.id === page + '-title');
+        });
+
+        document.querySelectorAll('.header-bar').forEach(bar => {
+            bar.classList.toggle('active', bar.id === page + '-bar');
+        });
+
+        if (!prefersReducedMotion.matches) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+
+    /* --- Telemetry Data & Board Switcher --- */
+    const telemetryData = {
+        pico1: {
+            cpuW: '13%', cpuV: '133 MHz',
+            ramW: '2%', ramV: '264 KB',
+            effW: '100%', effV: 'EXTREME',
+            arch: 'Cortex-M0+ (Microcontroller)'
+        },
+        pico2: {
+            cpuW: '15%', cpuV: '150 MHz',
+            ramW: '5%', ramV: '520 KB',
+            effW: '95%', effV: 'HIGH',
+            arch: 'Cortex-M33 / RISC-V (Microcontroller)'
+        },
+        zero1: {
+            cpuW: '50%', cpuV: '1.0 GHz',
+            ramW: '50%', ramV: '512 MB',
+            effW: '60%', effV: 'MODERATE',
+            arch: 'ARM1176JZF-S (32-bit Linux)'
+        },
+        zero2: {
+            cpuW: '100%', cpuV: '1.0 GHz (Quad)',
+            ramW: '50%', ramV: '512 MB',
+            effW: '30%', effV: 'HEAVY',
+            arch: 'ARM Cortex-A53 (64-bit Linux)'
+        }
+    };
+
+    function initTelemetryWidget() {
+        const tabs = Array.from(document.querySelectorAll('.comp-tab'));
+        if (!tabs.length) return;
+
+        const fields = {
+            cpuBar: document.getElementById('bar-cpu'),
+            cpuVal: document.getElementById('val-cpu'),
+            ramBar: document.getElementById('bar-ram'),
+            ramVal: document.getElementById('val-ram'),
+            effBar: document.getElementById('bar-eff'),
+            effVal: document.getElementById('val-eff'),
+            arch: document.getElementById('val-arch')
+        };
+
+        tabs.forEach(tab => {
+            tab.setAttribute('aria-pressed', String(tab.classList.contains('active')));
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => {
+                    t.classList.remove('active');
+                    t.setAttribute('aria-pressed', 'false');
+                });
+                tab.classList.add('active');
+                tab.setAttribute('aria-pressed', 'true');
+
+                const data = telemetryData[tab.getAttribute('data-board')];
+                if (!data) return;
+
+                if (fields.cpuBar) fields.cpuBar.style.width = data.cpuW;
+                if (fields.cpuVal) fields.cpuVal.textContent = data.cpuV;
+                if (fields.ramBar) fields.ramBar.style.width = data.ramW;
+                if (fields.ramVal) fields.ramVal.textContent = data.ramV;
+                if (fields.effBar) fields.effBar.style.width = data.effW;
+                if (fields.effVal) fields.effVal.textContent = data.effV;
+                if (fields.arch) fields.arch.textContent = data.arch;
             });
         });
     }
-}
 
-// --- Mouse & Touch Glow Engine ---
-let isGlowRunning = false;
+    /* --- Mobile Navigation (tap the main hex to toggle the sub-menu) --- */
+    function initMobileMenu() {
+        const nav = document.querySelector('.nav-wrapper');
+        const mainMenuBtn = document.querySelector('.main-wrapper');
+        if (!nav || !mainMenuBtn) return;
 
-function updateGlowPosition(clientX, clientY) {
-    if (isGlowRunning) return;
-    isGlowRunning = true;
-    
-    window.requestAnimationFrame(() => {
-        const wrappers = document.querySelectorAll('.hex-wrapper, .proj-hex-wrapper');
-        
-        wrappers.forEach(wrapper => {
-            const rect = wrapper.getBoundingClientRect();
-            const hexX = rect.left + rect.width / 2;
-            const hexY = rect.top + rect.height / 2;
-            
-            const distX = clientX - hexX;
-            const distY = clientY - hexY;
-            const distance = Math.hypot(distX, distY);
-            
-            const maxDistance = 300; 
-            let intensity = 0;
-            if (distance < maxDistance) {
-                intensity = 1 - (distance / maxDistance);
+        mainMenuBtn.setAttribute('aria-expanded', 'false');
+
+        mainMenuBtn.addEventListener('click', (event) => {
+            if (window.innerWidth > 900) return;
+
+            // A second tap closes the menu and follows the link back to Home.
+            if (nav.classList.contains('menu-open')) {
+                nav.classList.remove('menu-open');
+                mainMenuBtn.setAttribute('aria-expanded', 'false');
+                return;
             }
-            wrapper.style.setProperty('--glow', intensity);
+
+            event.preventDefault();
+            nav.classList.add('menu-open');
+            mainMenuBtn.setAttribute('aria-expanded', 'true');
         });
-        
-        isGlowRunning = false;
-    });
-}
 
-document.addEventListener('mousemove', (e) => {
-    updateGlowPosition(e.clientX, e.clientY);
-});
-
-document.addEventListener('touchmove', (e) => {
-    if (e.touches && e.touches.length > 0) {
-        updateGlowPosition(e.touches[0].clientX, e.touches[0].clientY);
+        document.querySelectorAll('.sub-wrapper').forEach(link => {
+            link.addEventListener('click', () => {
+                nav.classList.remove('menu-open');
+                mainMenuBtn.setAttribute('aria-expanded', 'false');
+            });
+        });
     }
-}, { passive: true });
 
-// --- Orchestrated Bootstrap ---
-async function bootstrap() {
-    // 1. Load persistent navigation and header
-    await Promise.all([
-        loadComponent('#slot-nav', 'components/nav.html'),
-        loadComponent('#slot-header', 'components/header.html')
-    ]);
+    /* --- Mouse & Touch Glow Engine --- */
+    let glowQueued = false;
 
-    // 2. Load all content sections
-    const pageSlots = Array.from(document.querySelectorAll('.page-content[data-component]'));
-    await Promise.all(pageSlots.map(slot => {
-        const file = slot.getAttribute('data-component');
-        return loadComponent(`#${slot.id}`, file);
-    }));
+    function updateGlowPosition(clientX, clientY) {
+        if (glowQueued || prefersReducedMotion.matches) return;
+        glowQueued = true;
 
-    // 3. Initialize dynamic listeners and route
-    initMobileMenu();
-    initTelemetryWidget();
-    navigateToHash();
-}
+        window.requestAnimationFrame(() => {
+            document.querySelectorAll('.hex-wrapper, .proj-hex-wrapper').forEach(wrapper => {
+                const rect = wrapper.getBoundingClientRect();
+                const distance = Math.hypot(
+                    clientX - (rect.left + rect.width / 2),
+                    clientY - (rect.top + rect.height / 2)
+                );
+                const intensity = distance < 300 ? 1 - distance / 300 : 0;
+                wrapper.style.setProperty('--glow', intensity.toFixed(3));
+            });
+            glowQueued = false;
+        });
+    }
 
-// Prevent DOMContentLoaded race condition
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bootstrap);
-} else {
-    bootstrap();
-}
+    document.addEventListener('mousemove', (event) => {
+        updateGlowPosition(event.clientX, event.clientY);
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (event) => {
+        if (event.touches && event.touches.length > 0) {
+            updateGlowPosition(event.touches[0].clientX, event.touches[0].clientY);
+        }
+    }, { passive: true });
+
+    /* --- Bootstrap --- */
+    function bootstrap() {
+        initMobileMenu();
+        initTelemetryWidget();
+        navigateToHash();
+        window.addEventListener('hashchange', navigateToHash);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootstrap);
+    } else {
+        bootstrap();
+    }
+})();

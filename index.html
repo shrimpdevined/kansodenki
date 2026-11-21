@@ -3,24 +3,360 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Kanso Denki - CLAM</title>
+    <meta name="description" content="Kanso Denki — minimalist silicon, deterministic execution, and self-contained hardware terminals.">
+    <meta name="theme-color" content="#111116">
+    <title>Kanso Denki — CLAM Micro-Terminal</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M25 5h50l25 45-25 45H25L0 50z' fill='%23111116' stroke='%2300ffff' stroke-width='6'/%3E%3Cpath d='M40 35h20v10H40zm0 20h20v10H40z' fill='%23ff0055'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="./style.css">
+    <noscript>
+        <style>
+            .page-content { display: block !important; opacity: 1 !important; transform: none !important; }
+            .page-content + .page-content {
+                margin-top: 60px;
+                padding-top: 40px;
+                border-top: 1px solid rgba(0, 255, 255, 0.25);
+            }
+            .page-title { display: none !important; }
+            .sub-wrapper { opacity: 1; transform: none; pointer-events: auto; }
+        </style>
+    </noscript>
     <script src="./script.js" defer></script>
 </head>
 <body>
     <div class="site-layout">
         <!-- Navigation dropdown corridor -->
-        <aside class="sidebar-slot" id="slot-nav"></aside>
+        <aside class="sidebar-slot" id="slot-nav">
+            <!-- Interactive Menu -->
+            <nav class="nav-wrapper">
+                <a href="#home" class="hex-wrapper main-wrapper" style="--rgb: 0, 255, 255; --shadow-1: #ff0055; --shadow-2: #00ffff;">
+                    <div class="hex">
+                        <div class="hex-content">
+                            <span class="ja-text">メニュー</span>
+                            <span class="en-text">Menu</span>
+                        </div>
+                    </div>
+                </a>
+    
+                <div class="sub-menu">
+                    <a href="#products" class="hex-wrapper sub-wrapper h1" style="--rgb: 255, 0, 85; --shadow-1: #00ffff; --shadow-2: #ff0055;">
+                        <div class="hex">
+                            <div class="hex-content">
+                                <span class="ja-text">製品</span>
+                                <span class="en-text">Products</span>
+                            </div>
+                        </div>
+                    </a>
+                    <a href="#about" class="hex-wrapper sub-wrapper h2" style="--rgb: 255, 255, 0; --shadow-1: #ff0055; --shadow-2: #ffff00;">
+                        <div class="hex">
+                            <div class="hex-content">
+                                <span class="ja-text">概要</span>
+                                <span class="en-text">About</span>
+                            </div>
+                        </div>
+                    </a>
+                    <a href="#contact" class="hex-wrapper sub-wrapper h3" style="--rgb: 255, 85, 0; --shadow-1: #ffff00; --shadow-2: #ff5500;">
+                        <div class="hex">
+                            <div class="hex-content">
+                                <span class="ja-text">通信</span>
+                                <span class="en-text">Contact</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </nav>
+        </aside>
 
-        <!-- Main column: Header aligned with Content -->
+        <!-- Main column: header aligned with content -->
         <div class="main-column">
-            <header class="header-slot" id="slot-header"></header>
-            
+            <header class="header-slot" id="slot-header">
+            <!-- Dynamic Fading Background Bars (One per page color) -->
+            <div class="header-bars">
+                <div class="header-bar active" id="home-bar" style="--bar-rgb: 0, 255, 255;"></div>
+                <div class="header-bar" id="products-bar" style="--bar-rgb: 255, 0, 85;"></div>
+                <div class="header-bar" id="about-bar" style="--bar-rgb: 255, 255, 0;"></div>
+                <div class="header-bar" id="contact-bar" style="--bar-rgb: 255, 85, 0;"></div>
+            </div>
+
+            <!-- Dynamic Title Container -->
+            <div class="title-wrapper">
+                <div class="main-title-group" style="--shadow-1: #ff0055; --shadow-2: #00ffff;">
+                    <h1 class="ja-title">簡素電気</h1>
+                    <h2 class="en-title">SIMPLE ELECTRIC</h2>
+                </div>
+
+                <!-- HOME SLIDING TITLE: > 主要 / MAIN + CLAM INFO (Cyan/Pink) -->
+                <div class="page-title active" id="home-title" style="--bar-rgb: 0, 255, 255; --shadow-1: #ff0055; --shadow-2: #00ffff;">
+                    <span class="title-sep">&gt;</span>
+                    <div class="slide-title-group">
+                        <h1 class="ja-title">主要</h1>
+                        <h2 class="en-title">MAIN</h2>
+                    </div>
+                    <div class="banner-text-group">
+                        <h2 class="cyber-title">C.L.A.M. // MICRO-TERMINAL</h2>
+                        <p class="cyber-subtitle">Credit-Card Footprint. Unrestricted Logic.</p>
+                    </div>
+                </div>
+
+                <!-- PRODUCTS SLIDING TITLE: > 製品 / PRODUCTS + ARCHIVE INFO (Pink/Cyan) -->
+                <div class="page-title" id="products-title" style="--bar-rgb: 255, 0, 85; --shadow-1: #00ffff; --shadow-2: #ff0055;">
+                    <span class="title-sep">&gt;</span>
+                    <div class="slide-title-group">
+                        <h1 class="ja-title">製品</h1>
+                        <h2 class="en-title">PRODUCTS</h2>
+                    </div>
+                    <div class="banner-text-group">
+                        <h2 class="cyber-title">ARCHIVE.SYS // TOOLCHAIN</h2>
+                        <p class="cyber-subtitle">Autonomous Graphs, Custom Engines &amp; Neural Tooling.</p>
+                    </div>
+                </div>
+    
+                <!-- ABOUT SLIDING TITLE: > 概要 / ABOUT + PHILOSOPHY INFO (Yellow/Pink) -->
+                <div class="page-title" id="about-title" style="--bar-rgb: 255, 255, 0; --shadow-1: #ffff00; --shadow-2: #ff0055;">
+                    <span class="title-sep">&gt;</span>
+                    <div class="slide-title-group">
+                        <h1 class="ja-title">概要</h1>
+                        <h2 class="en-title">ABOUT</h2>
+                    </div>
+                    <div class="banner-text-group">
+                        <h2 class="cyber-title">KANSO.PHILOSOPHY // DOCTRINE</h2>
+                        <p class="cyber-subtitle">Minimalist Silicon. Deterministic Execution.</p>
+                    </div>
+                </div>
+
+                <!-- CONTACT SLIDING TITLE: > 通信 / CONTACT + UPLINK INFO (Orange/Yellow) -->
+                <div class="page-title" id="contact-title" style="--bar-rgb: 255, 85, 0; --shadow-1: #ff5500; --shadow-2: #ffff00;">
+                    <span class="title-sep">&gt;</span>
+                    <div class="slide-title-group">
+                        <h1 class="ja-title">通信</h1>
+                        <h2 class="en-title">CONTACT</h2>
+                    </div>
+                    <div class="banner-text-group">
+                        <h2 class="cyber-title">COMMS.UPLINK // DISPATCH</h2>
+                        <p class="cyber-subtitle">Encrypted Channels &amp; Telemetry Dispatch.</p>
+                    </div>
+                </div>
+            </div>
+            </header>
+
             <main class="content-area">
-                <section id="home-content" class="page-content" data-component="components/home.html"></section>
-                <section id="products-content" class="page-content" data-component="components/products.html"></section>
-                <section id="about-content" class="page-content" data-component="components/about.html"></section>
-                <section id="contact-content" class="page-content" data-component="components/contact.html"></section>
+            <section id="home-content" class="page-content active" data-page="home">
+                    <!-- HOME PAGE: CLAM TERMINAL -->
+
+                    <!-- Right-Aligned Hexagon Gallery with Text Wrapping -->
+                    <div class="clam-gallery">
+                        <div class="proj-hex-wrapper clam-hex" style="--rgb: 0, 255, 255; --shadow-1: #ff0055; --shadow-2: #00ffff;">
+                            <div class="proj-hex"><div class="hex-img-text">IMG_01</div></div>
+                        </div>
+                        <div class="proj-hex-wrapper clam-hex" style="--rgb: 255, 0, 85; --shadow-1: #00ffff; --shadow-2: #ff0055;">
+                            <div class="proj-hex"><div class="hex-img-text">IMG_02</div></div>
+                        </div>
+                        <div class="proj-hex-wrapper clam-hex" style="--rgb: 255, 255, 0; --shadow-1: #ff0055; --shadow-2: #ffff00;">
+                            <div class="proj-hex"><div class="hex-img-text">IMG_03</div></div>
+                        </div>
+                    </div>
+
+                    <p class="clam-desc">
+                        The CLAM is an ultra-portable cyber-deck designed to bridge the gap between raw hardware engineering and software mastery. Smaller than an iPhone Max, it deploys instantly from your pocket as a dedicated writer, autonomous coding environment, and raw Linux terminal.
+                    </p>
+
+                    <!-- Specs Grid -->
+                    <div class="clam-specs-grid">
+                        <div class="spec-box" style="--box-color: 0, 255, 255;">
+                            <h3>[ CLAM.HARDWARE_SPECS ]</h3>
+                            <ul>
+                                <li><span class="hl">DISPLAY:</span> 3.5" TFT Capacitive Touch (480x320 Landscape)</li>
+                                <li><span class="hl">INPUT:</span> Custom Card KB Driver</li>
+                                <li><span class="hl">AUDIO:</span> TLV320DAC3100 / 3.5mm Jack & Int. Speaker</li>
+                                <li><span class="hl">POWER:</span> 2500mAh Li-Po + Custom Charge Board</li>
+                                <li><span class="hl">STORAGE:</span> Micro SD Slot (32GB Included)</li>
+                                <li><span class="hl">OS:</span> Debian Linux (Custom Image)</li>
+                            </ul>
+                        </div>
+                        <div class="spec-box" style="--box-color: 255, 0, 85;">
+                            <h3>[ RPi_ZERO_2.BASELINE ]</h3>
+                            <ul>
+                                <li><span class="hl">CPU:</span> 1GHz Quad-core 64-bit ARM Cortex-A53</li>
+                                <li><span class="hl">RAM:</span> 512MB LPDDR2 SDRAM</li>
+                                <li><span class="hl">WIFI:</span> 802.11 b/g/n Wireless LAN</li>
+                                <li><span class="hl">BLUETOOTH:</span> BT 4.2, BLE</li>
+                                <li><span class="hl">VIDEO:</span> Mini HDMI / 1080p60</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Comparison Tool -->
+                    <div class="clam-interactive">
+                        <h3 class="interactive-title">/// CORE_TELEMETRY.MATRIX</h3>
+                        <p>The CLAM architecture supports interchangeable compute cores. Interrogate the performance deltas below.</p>
+    
+                        <div class="comp-widget">
+                            <div class="comp-tabs">
+                                <button class="comp-tab active" data-board="pico1">PICO 1</button>
+                                <button class="comp-tab" data-board="pico2">PICO 2</button>
+                                <button class="comp-tab" data-board="zero1">ZERO 1</button>
+                                <button class="comp-tab" data-board="zero2">ZERO 2</button>
+                            </div>
+                            <div class="comp-display">
+                                <div class="stat-row">
+                                    <span class="stat-label">CLOCK.SPD</span>
+                                    <div class="bar-bg"><div class="bar-fill" id="bar-cpu" style="width: 13%; background: #00ffff;"></div></div>
+                                    <span class="stat-val" id="val-cpu">133 MHz</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span class="stat-label">MEM.ALLOC</span>
+                                    <div class="bar-bg"><div class="bar-fill" id="bar-ram" style="width: 2%; background: #ff0055;"></div></div>
+                                    <span class="stat-val" id="val-ram">264 KB</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span class="stat-label">PWR.EFFIC</span>
+                                    <div class="bar-bg"><div class="bar-fill" id="bar-eff" style="width: 100%; background: #ffff00;"></div></div>
+                                    <span class="stat-val" id="val-eff">EXTREME</span>
+                                </div>
+                                <div class="stat-row arch-row">
+                                    <span class="stat-label">SYS.ARCHI</span>
+                                    <span class="stat-val-arch" id="val-arch">Cortex-M0+ (Microcontroller)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+            </section>
+
+            <section id="products-content" class="page-content" data-page="products">
+                    <!-- PRODUCTS PAGE -->
+                    <p class="clam-desc">
+                        Every Kanso Denki software and hardware unit is engineered for zero-bloat execution, local-first autonomy, and deterministic performance. Our toolchain spans low-level C graphics engines, photogrammetry pipelines, and localized multi-agent orchestration graphs.
+                    </p>
+
+                    <!-- PRODUCTS HONEYCOMB GRID -->
+                    <div class="projects-grid">
+                        <div class="proj-hex-wrapper" style="--rgb: 255, 0, 85; --shadow-1: #00ffff; --shadow-2: #ff0055;">
+                            <div class="proj-hex">
+                                <div class="shape-left"></div>
+                                <div class="shape-right"></div>
+                                <div class="proj-content">
+                                    <div class="proj-mini-img" style="background-color: #ff0055;"></div>
+                                    <h4>QLMS V2</h4>
+                                    <p>Autonomous software engineering graph. Built as a multi-use system administrator.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="proj-hex-wrapper" style="--rgb: 0, 255, 255; --shadow-1: #ff0055; --shadow-2: #00ffff;">
+                            <div class="proj-hex">
+                                <div class="shape-left"></div>
+                                <div class="shape-right"></div>
+                                <div class="proj-content">
+                                    <div class="proj-mini-img" style="background-color: #00ffff;"></div>
+                                    <h4>Chunk Engine</h4>
+                                    <p>Custom C-based game engine utilizing Raylib. Focused on optimizing rendering routines.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="proj-hex-wrapper" style="--rgb: 255, 255, 0; --shadow-1: #ff0055; --shadow-2: #ffff00;">
+                            <div class="proj-hex">
+                                <div class="shape-left"></div>
+                                <div class="shape-right"></div>
+                                <div class="proj-content">
+                                    <div class="proj-mini-img" style="background-color: #ffff00;"></div>
+                                    <h4>3D Scaling</h4>
+                                    <p>Photogrammetry pipeline. Scanning physical objects to precise real-world meshes.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="proj-hex-wrapper" style="--rgb: 255, 85, 0; --shadow-1: #ffff00; --shadow-2: #ff5500;">
+                            <div class="proj-hex">
+                                <div class="shape-left"></div>
+                                <div class="shape-right"></div>
+                                <div class="proj-content">
+                                    <div class="proj-mini-img" style="background-color: #ff5500;"></div>
+                                    <h4>LLM Orchestrator</h4>
+                                    <p>Dynamic local LLM orchestration system. Manages Ollama and LM Studio instances.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="clam-specs-grid">
+                        <div class="spec-box" style="--box-color: 255, 0, 85;">
+                            <h3>[ SOFTWARE.STACK_SPECS ]</h3>
+                            <ul>
+                                <li><span class="hl">CORE LANG:</span> C99 / C11, Python, Bash</li>
+                                <li><span class="hl">GRAPHICS:</span> Raylib / OpenGL ES / Custom Shaders</li>
+                                <li><span class="hl">AI RUNTIME:</span> Ollama / llama.cpp / Local GGUF</li>
+                                <li><span class="hl">PIPELINE:</span> Automated Mesh Reconstruction</li>
+                            </ul>
+                        </div>
+                        <div class="spec-box" style="--box-color: 0, 255, 255;">
+                            <h3>[ DEPLOYMENT.TARGETS ]</h3>
+                            <ul>
+                                <li><span class="hl">EMBEDDED:</span> RP2040 / RP2350 / ARM64 SBCs</li>
+                                <li><span class="hl">DESKTOP:</span> Ubuntu Linux / Custom Debian</li>
+                                <li><span class="hl">LATENCY:</span> Zero-Cloud Local Execution</li>
+                                <li><span class="hl">LICENSE:</span> Proprietary & Open Core Modules</li>
+                            </ul>
+                        </div>
+                    </div>
+            </section>
+
+            <section id="about-content" class="page-content" data-page="about">
+                    <!-- ABOUT PAGE -->
+                    <p class="clam-desc">
+                        Kanso Denki (簡素電気 — "Simple Electric") is founded on the principle that modern computing has become bloated, opaque, and overly dependent on remote cloud infrastructure. We design self-contained hardware terminals, deterministic C engines, and localized AI graphs that return complete ownership and raw execution speed to the operator.
+                    </p>
+
+                    <div class="clam-specs-grid">
+                        <div class="spec-box" style="--box-color: 255, 255, 0;">
+                            <h3>[ DESIGN.DOCTRINE ]</h3>
+                            <ul>
+                                <li><span class="hl">PRINCIPLE 01:</span> Simplicity Over Abstraction</li>
+                                <li><span class="hl">PRINCIPLE 02:</span> Offline-First Local Autonomy</li>
+                                <li><span class="hl">PRINCIPLE 03:</span> Repairable, Modular Silicon</li>
+                                <li><span class="hl">PRINCIPLE 04:</span> Zero Telemetry / Zero Bloat</li>
+                                <li><span class="hl">PRINCIPLE 05:</span> Tactile Cyber-Deck Ergonomics</li>
+                            </ul>
+                        </div>
+                        <div class="spec-box" style="--box-color: 255, 0, 85;">
+                            <h3>[ LAB.CAPABILITIES ]</h3>
+                            <ul>
+                                <li><span class="hl">HARDWARE:</span> Custom PCB & Enclosure Prototyping</li>
+                                <li><span class="hl">FIRMWARE:</span> Bare-Metal C & Embedded Linux</li>
+                                <li><span class="hl">SYSTEMS:</span> Autonomous Agentic Workflows</li>
+                                <li><span class="hl">VISION:</span> Real-World 3D Photogrammetry</li>
+                                <li><span class="hl">STATUS:</span> Active R&D // Node Online</li>
+                            </ul>
+                        </div>
+                    </div>
+            </section>
+
+            <section id="contact-content" class="page-content" data-page="contact">
+                    <!-- CONTACT PAGE -->
+                    <p class="clam-desc">
+                        Secure communication lines are open for hardware inquiries, custom embedded engineering, and autonomous systems collaboration. Transmit your packet via the designated protocol channels below.
+                    </p>
+
+                    <div class="clam-specs-grid">
+                        <div class="spec-box" style="--box-color: 255, 85, 0;">
+                            <h3>[ COMMS.PROTOCOLS ]</h3>
+                            <ul>
+                                <li><span class="hl">DOMAIN:</span> kansodenki.com</li>
+                                <li><span class="hl">SOURCE:</span> github.com/shrimpdevined</li>
+                                <li><span class="hl">ENCRYPTION:</span> TLS 1.3 / PGP Key Available</li>
+                                <li><span class="hl">DISPATCH:</span> Direct Electronic Mail</li>
+                            </ul>
+                        </div>
+                        <div class="spec-box" style="--box-color: 255, 255, 0;">
+                            <h3>[ NODE.TELEMETRY ]</h3>
+                            <ul>
+                                <li><span class="hl">UPLINK:</span> ONLINE // READY</li>
+                                <li><span class="hl">RESPONSE:</span> 24–48 HRS (ASYNC)</li>
+                                <li><span class="hl">INQUIRIES:</span> Hardware, Firmware & AI Tooling</li>
+                                <li><span class="hl">SIGNAL:</span> 100% Lock</li>
+                            </ul>
+                        </div>
+                    </div>
+            </section>
             </main>
         </div>
     </div>
