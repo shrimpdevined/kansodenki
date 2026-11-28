@@ -1,14 +1,9 @@
-.header-slot {
-    display: flex;
-    align-items: center;
-    position: relative;
-    z-index: 10;
-    margin-bottom: 0;
-    width: 100%;
-    min-height: 113px;
-}
+/* ===================================================
+   Header: logo + selected page title
+   Only one page title is visible at a time; the others
+   are stacked in the same grid cell (no absolute overflow).
+   =================================================== */
 
-/* --- Fading Gradient Bars Behind the Logo --- */
 .header-bars {
     position: absolute;
     inset: -6px 0;
@@ -34,59 +29,80 @@
     opacity: 1;
 }
 
-/* --- Logo & Sliding Page Titles --- */
 .title-wrapper {
     position: relative;
-    top: 2px; /* 2px vertical offset for alignment with the menu hexagon */
+    z-index: 2;
     display: flex;
     align-items: center;
-    background: transparent;
-    overflow: visible;
-    z-index: 2;
-    padding-left: 22px;
+    gap: clamp(8px, 1.6vw, 24px);
+    width: 100%;
+    min-width: 0;
+    padding-left: clamp(0px, 2vw, 22px);
 }
 
+/* --- Brand lockup --- */
 .main-title-group {
-    position: relative;
     display: flex;
     flex-direction: column;
+    align-items: center;
     justify-content: center;
-    z-index: 5;
-    background: transparent;
-    padding-right: 15px;
-    flex-shrink: 0;
+    flex: 0 0 auto;
+    color: inherit;
+    text-decoration: none;
 }
+
+/* --- Sliding page title, stacked in one grid cell --- */
+.page-titles {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.page-title {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    gap: clamp(4px, 1vw, 14px);
+    min-width: 0;
+    font-weight: inherit;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-16px);
+    pointer-events: none;
+    transition:
+        opacity 0.35s ease,
+        transform 0.5s cubic-bezier(0.2, 1, 0.3, 1),
+        visibility 0.35s;
+}
+
+.page-title.active {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
 .slide-title-group {
     display: flex;
     flex-direction: column;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
     text-align: center;
-    flex-shrink: 0;
+    flex: 0 0 auto;
 }
 
-.slide-title-group .ja-title {
-    /* Offsets trailing 5px letter-spacing so the Kanji block centers cleanly */
-    margin-right: -25px;
-}
-
-.slide-title-group .en-title {
-    /* Removes the left-aligned offset and compensates for trailing letter-spacing */
-    margin: 1px -15px -6px -15px;
-    padding-left: calc(15px + clamp(8px, 1.4vw, 14px));
-}
-
-/* The > Separator between 簡素電気 and the Page Title */
+/* The > separator between the logo and the page name */
 .title-sep {
-    font-size: clamp(2.4rem, 5vw, 3.8rem);
+    font-size: clamp(1.1rem, 2.8vw, 3.4rem);
     font-style: italic;
     font-weight: 900;
     color: #ffffff;
     text-shadow: 3px 3px 0px var(--shadow-1), -3px -3px 0px var(--shadow-2);
-    margin: 0 22px 0 5px;
     line-height: 1;
     align-self: center;
-    transform: translateY(-8px); /* Centers > directly between the two Kanji titles */
+    transform: translateY(-0.12em);
     -webkit-mask-image: repeating-linear-gradient(
         to bottom,
         #000000 0px,
@@ -104,14 +120,15 @@
     animation: titleGlitch 20s infinite;
 }
 
-/* Crisp HD vector text with hard-edge scanline mask applied directly to the glyphs */
+/* --- Shared title typography --- */
 .ja-title {
-    font-size: clamp(3.6rem, 7.5vw, 5.4rem);
+    display: block;
+    font-size: clamp(1.25rem, 6.5vw, 5.4rem);
     font-style: italic;
     font-weight: 900;
     color: #ffffff;
     text-shadow: 4px 4px 0px var(--shadow-1), -4px -4px 0px var(--shadow-2);
-    letter-spacing: 5px;
+    letter-spacing: clamp(1px, 0.4vw, 5px);
     line-height: 0.95;
     padding: 10px 20px;
     margin: -10px -20px;
@@ -132,20 +149,20 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: geometricPrecision;
-    animation: titleGlitch 20s infinite; 
+    animation: titleGlitch 20s infinite;
 }
 
 .en-title {
-    font-size: clamp(0.9rem, 1.6vw, 1.25rem);
+    display: block;
+    font-size: clamp(0.5rem, 1vw, 1.05rem);
     font-style: italic;
     font-weight: 900;
     color: #ffffff;
     text-shadow: 2px 2px 0px var(--shadow-1), -2px -2px 0px var(--shadow-2);
-    letter-spacing: clamp(8px, 1.4vw, 14px);
+    letter-spacing: clamp(1px, 0.55vw, 8px);
     line-height: 1;
     white-space: nowrap;
-    padding: 6px 15px;
-    margin: 1px -15px -6px -10px;
+    padding: 6px 0;
     -webkit-mask-image: repeating-linear-gradient(
         to bottom,
         #000000 0px,
@@ -163,64 +180,33 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: geometricPrecision;
-    animation: subTitleGlitch 20s infinite 0.1s; 
+    animation: subTitleGlitch 20s infinite 0.1s;
 }
 
-/* Starts tucked behind the main logo (left: 22px) and slides out to left: 100% when active */
-.page-title {
-    position: absolute;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    top: 50%;
-    left: 22px;
-    transform: translateY(-50%) translateX(0px);
-    opacity: 0;
-    visibility: hidden;
-    z-index: 1; 
-    transition: left 0.7s cubic-bezier(0.2, 1, 0.3, 1), transform 0.7s cubic-bezier(0.2, 1, 0.3, 1), opacity 0.4s ease, visibility 0.4s;
-    pointer-events: none;
-    white-space: nowrap;
-    background: transparent;
+/* The page name is one step smaller than the brand */
+.page-title .ja-title {
+    font-size: clamp(1.15rem, 5vw, 4.6rem);
 }
 
-.page-title.active {
-    opacity: 1;
-    visibility: visible;
-    left: 100%;
-    transform: translateY(-50%) translateX(5px);
+.page-title .en-title {
+    font-size: clamp(0.48rem, 0.9vw, 0.95rem);
+    letter-spacing: clamp(1px, 0.45vw, 6px);
+    margin-top: 2px;
 }
 
-/* Page Info Block (C.L.A.M. // MICRO-TERMINAL, etc.) attached to the sliding title */
-.banner-text-group {
-    margin-left: 30px;
-    padding-left: 22px;
-    border-left: 3px solid rgb(var(--bar-rgb));
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+/* Half a letter-space of optical compensation so centred
+   text does not look shifted left by its trailing tracking. */
+.main-title-group .en-title {
+    padding-left: calc(clamp(1px, 0.55vw, 8px) / 2);
+    margin-right: calc(clamp(1px, 0.55vw, 8px) / -2);
 }
 
-.cyber-title {
-    font-size: clamp(1.15rem, 2.2vw, 1.95rem);
-    font-style: italic;
-    color: #ffffff;
-    text-shadow: 2px 2px 0px var(--shadow-1), -2px -2px 0px var(--shadow-2);
-    letter-spacing: 3px;
-    line-height: 1.1;
-    margin: 0;
+.page-title .en-title {
+    padding-left: calc(clamp(1px, 0.45vw, 6px) / 2);
+    margin-right: calc(clamp(1px, 0.45vw, 6px) / -2);
 }
 
-.cyber-subtitle {
-    font-family: 'Courier New', Courier, monospace;
-    font-size: clamp(0.7rem, 1vw, 0.95rem);
-    color: rgba(255, 255, 255, 0.8);
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    margin-top: 6px;
-}
-
-/* Glitch keyframes without filter:blur() so the browser maintains crisp vector font edges */
+/* --- Glitch keyframes (no blur, keeps vector edges crisp) --- */
 @keyframes titleGlitch {
     0%, 82% { opacity: 1; transform: skew(0deg); text-shadow: 4px 4px 0px var(--shadow-1), -4px -4px 0px var(--shadow-2); }
     83% { transform: translate(-2px, 1px); text-shadow: 8px -2px 0px var(--shadow-1), -8px 4px 0px var(--shadow-2); }
@@ -253,16 +239,22 @@
     98%, 100% { opacity: 1; transform: translate(0, 0); text-shadow: 2px 2px 0px var(--shadow-1), -2px -2px 0px var(--shadow-2); }
 }
 
-@media (max-width: 1100px) {
-    .banner-text-group {
-        display: none;
+@media (max-width: 900px) {
+    .title-wrapper {
+        padding-left: 0;
+    }
+
+    .header-slot {
+        min-height: 0;
+    }
+
+    .title-sep {
+        transform: translateY(-0.08em);
     }
 }
 
-@media (max-width: 900px) {
-    .page-title.active {
-        left: 100%;
-        transform: translateY(-50%) translateX(0px) scale(0.8);
-        transform-origin: left center;
+@media (max-width: 400px) {
+    .title-wrapper {
+        gap: 6px;
     }
 }

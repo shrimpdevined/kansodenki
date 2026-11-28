@@ -27,25 +27,42 @@ Navigation uses the URL hash, so these are real, shareable links:
 
 With JavaScript disabled, every section is still readable (they stack
 vertically). The interactive bits — hash routing, the telemetry switcher,
-the animated header, and the glow effect — need JS.
+the menu, and the glow effect — need JS.
 
 ## Editing
 
-The fragments in `components/` are the editable source of truth. After
-changing one of them, regenerate `index.html`:
+The fragments in `components/` are the editable **page bodies**. Everything
+else about a page — its URL slug, Japanese and English labels, neon palette,
+and which fragment to load — lives in the `PAGES` table at the top of
+`build.py`. Navigation links, header titles, colour bars, and page sections
+are all generated from that one table.
+
+After changing a fragment or the `PAGES` table, regenerate `index.html`:
 
 ```bash
 python3 build.py
 ```
 
-`build.py` inlines the nav, header, and page fragments into `index.html` and
-adds the `<noscript>` fallback. Styling lives in `style.css`, which imports the
-modular files in `styles/`. Behaviour lives in `script.js`.
+To add a page:
+
+1. Add an entry to `PAGES` in `build.py`.
+2. Add the matching fragment in `components/`.
+3. Run `python3 build.py`.
+
+Styling lives in `style.css`, which imports the modular files in `styles/`.
+Behaviour lives in `script.js`.
+
+## Mobile navigation
+
+On screens up to 900px wide the menu hex is tapped (not hovered). The sub-menu
+opens as a horizontal row, and the logo/title slides down to make room for it.
+Tapping outside the menu, pressing Escape, or choosing a page closes it. On
+larger screens the sub-menu opens vertically on hover or keyboard focus.
 
 ## Deployment
 
-This repo is configured for GitHub Pages with the custom domain `kansodenki.com`
-(see `CNAME`). To publish:
+This repo is configured for GitHub Pages with the custom domain
+`kansodenki.com` (see `CNAME`). To publish:
 
 1. Commit and push to `main`.
 2. In the repo's **Settings → Pages**, confirm the custom domain is
@@ -64,8 +81,8 @@ This repo is configured for GitHub Pages with the custom domain `kansodenki.com`
 | Path | Purpose |
 | --- | --- |
 | `index.html` | Generated, self-contained published page |
-| `build.py` | Regenerates `index.html` from the components |
-| `components/` | Editable nav, header, and page fragments |
+| `build.py` | Page table + regenerates `index.html` |
+| `components/` | Editable page-body fragments |
 | `style.css` | Master stylesheet (imports the files in `styles/`) |
 | `styles/` | Base layout, header, nav, CLAM, and product styling |
 | `script.js` | Hash routing, telemetry tabs, mobile menu, glow effect |

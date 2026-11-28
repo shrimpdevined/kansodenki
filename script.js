@@ -8,10 +8,65 @@
 (function () {
     'use strict';
 
-    const PAGES = ['home', 'products', 'about', 'contact'];
+    // Derived from the generated page sections so build.py stays the single
+    // source of truth for which pages exist.
+    const PAGES = Array.from(
+        document.querySelectorAll('.page-content'),
+        section => section.dataset.page
+    );
+    const MOBILE_QUERY = window.matchMedia('(max-width: 900px)');
     const prefersReducedMotion = typeof window.matchMedia === 'function'
         ? window.matchMedia('(prefers-reduced-motion: reduce)')
         : { matches: false };
+
+    const layout = document.querySelector('.site-layout');
+    const nav = document.querySelector('.nav-wrapper');
+    const menuButton = document.getElementById('menu-toggle');
+
+    /* --- Mobile menu --- */
+    function setMenuOpen(open) {
+        if (!nav || !menuButton) return;
+        nav.classList.toggle('menu-open', open);
+        layout?.classList.toggle('menu-open', open);
+        menuButton.setAttribute('aria-expanded', String(open));
+    }
+
+    function initMobileMenu() {
+        if (!nav || !menuButton) return;
+
+        menuButton.addEventListener('click', (event) => {
+            if (!MOBILE_QUERY.matches) return;
+            event.preventDefault();
+            setMenuOpen(!nav.classList.contains('menu-open'));
+        });
+
+        document.querySelectorAll('.sub-menu a, .main-title-group').forEach(link => {
+            link.addEventListener('click', () => setMenuOpen(false));
+        });
+
+        // Keyboard support: reveal the sub-menu when a hidden link receives focus,
+        // and close it when focus leaves the navigation entirely.
+        nav.addEventListener('focusin', (event) => {
+            if (event.target.closest('.sub-menu')) setMenuOpen(true);
+        });
+        nav.addEventListener('focusout', (event) => {
+            if (!nav.contains(event.relatedTarget)) setMenuOpen(false);
+        });
+
+        document.addEventListener('click', (event) => {
+            if (!MOBILE_QUERY.matches || !nav.classList.contains('menu-open')) return;
+            if (!nav.contains(event.target)) setMenuOpen(false);
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape') return;
+            const wasOpen = nav.classList.contains('menu-open');
+            setMenuOpen(false);
+            if (wasOpen) menuButton.focus({ preventScroll: true });
+        });
+
+        MOBILE_QUERY.addEventListener('change', () => setMenuOpen(false));
+    }
 
     /* --- URL Hash Routing --- */
     function currentPage() {
@@ -21,9 +76,10 @@
 
     function navigateToHash() {
         const page = currentPage();
+        const focusWasInNav = Boolean(nav && nav.contains(document.activeElement));
 
         document.querySelectorAll('.page-content').forEach(section => {
-            const isActive = section.id === page + '-content';
+            const isActive = section.dataset.page === page;
             section.classList.toggle('active', isActive);
             if (isActive) {
                 section.setAttribute('aria-current', 'page');
@@ -32,20 +88,36 @@
             }
         });
 
-        document.querySelectorAll('.page-title').forEach(title => {
-            title.classList.toggle('active', title.id === page + '-title');
+        document.querySelectorAll('.page-title, .header-bar').forEach(element => {
+            element.classList.toggle('active', element.dataset.page === page);
         });
 
-        document.querySelectorAll('.header-bar').forEach(bar => {
-            bar.classList.toggle('active', bar.id === page + '-bar');
+        document.querySelectorAll('a.hex-wrapper').forEach(link => {
+            if (link.dataset.page === page) {
+                link.setAttribute('aria-current', 'page');
+            } else {
+                link.removeAttribute('aria-current');
+            }
         });
+
+        setMenuOpen(false);
+
+        // After choosing a page from the menu, move focus to the new heading
+        // instead of leaving it on a now-hidden menu link.
+        if (focusWasInNav) {
+            const activeTitle = document.querySelector('.page-title.active');
+            if (activeTitle) {
+                activeTitle.setAttribute('tabindex', '-1');
+                window.setTimeout(() => activeTitle.focus({ preventScroll: true }), 50);
+            }
+        }
 
         if (!prefersReducedMotion.matches) {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
     }
 
-    /* --- Telemetry Data & Board Switcher --- */
+    /* --- Telemetry board switcher --- */
     const telemetryData = {
         pico1: {
             cpuW: '13%', cpuV: '133 MHz',
@@ -111,38 +183,8 @@
         });
     }
 
-    /* --- Mobile Navigation (tap the main hex to toggle the sub-menu) --- */
-    function initMobileMenu() {
-        const nav = document.querySelector('.nav-wrapper');
-        const mainMenuBtn = document.querySelector('.main-wrapper');
-        if (!nav || !mainMenuBtn) return;
-
-        mainMenuBtn.setAttribute('aria-expanded', 'false');
-
-        mainMenuBtn.addEventListener('click', (event) => {
-            if (window.innerWidth > 900) return;
-
-            // A second tap closes the menu and follows the link back to Home.
-            if (nav.classList.contains('menu-open')) {
-                nav.classList.remove('menu-open');
-                mainMenuBtn.setAttribute('aria-expanded', 'false');
-                return;
-            }
-
-            event.preventDefault();
-            nav.classList.add('menu-open');
-            mainMenuBtn.setAttribute('aria-expanded', 'true');
-        });
-
-        document.querySelectorAll('.sub-wrapper').forEach(link => {
-            link.addEventListener('click', () => {
-                nav.classList.remove('menu-open');
-                mainMenuBtn.setAttribute('aria-expanded', 'false');
-            });
-        });
-    }
-
-    /* --- Mouse & Touch Glow Engine --- */
+    /* --- Mouse & touch glow --- */
+    const glowTargets = Array.from(document.querySelectorAll('.hex-wrapper, .proj-hex-wrapper'));
     let glowQueued = false;
 
     function updateGlowPosition(clientX, clientY) {
@@ -150,7 +192,7 @@
         glowQueued = true;
 
         window.requestAnimationFrame(() => {
-            document.querySelectorAll('.hex-wrapper, .proj-hex-wrapper').forEach(wrapper => {
+            glowTargets.forEach(wrapper => {
                 const rect = wrapper.getBoundingClientRect();
                 const distance = Math.hypot(
                     clientX - (rect.left + rect.width / 2),
@@ -163,14 +205,8 @@
         });
     }
 
-    document.addEventListener('mousemove', (event) => {
+    document.addEventListener('pointermove', (event) => {
         updateGlowPosition(event.clientX, event.clientY);
-    }, { passive: true });
-
-    document.addEventListener('touchmove', (event) => {
-        if (event.touches && event.touches.length > 0) {
-            updateGlowPosition(event.touches[0].clientX, event.touches[0].clientY);
-        }
     }, { passive: true });
 
     /* --- Bootstrap --- */

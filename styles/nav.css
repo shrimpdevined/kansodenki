@@ -1,34 +1,47 @@
-.nav-wrapper { 
-    position: relative; 
-    display: flex; 
-    flex-direction: column; 
-    z-index: 50; 
+/* ===================================================
+   Navigation
+   Desktop: vertical dropdown below the menu hex.
+   Phone/tablet: horizontal row beside the menu hex.
+   The sub-menu is always absolutely positioned, so it
+   never reserves layout space while closed.
+   =================================================== */
+
+.nav-wrapper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: var(--nav-w);
+    flex: 0 0 auto;
+    z-index: 50;
 }
 
 .hex-wrapper {
-    width: 130px;
-    height: 113px;
-    margin-bottom: 6px;
+    display: block;
+    width: var(--nav-w);
+    height: var(--nav-h);
     text-decoration: none;
-    transition: opacity 0.4s ease, transform 0.4s ease;
     cursor: pointer;
-}
-
-/* Prevents the 6px margin from pushing the top hex off-center */
-.hex-wrapper.main-wrapper {
-    margin-bottom: 0;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    will-change: transform, filter;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    filter:
+        drop-shadow(2px 2px 0px var(--shadow-1))
+        drop-shadow(-2px -2px 0px var(--shadow-2))
+        drop-shadow(0px 0px calc(2px + 15px * var(--glow, 0)) rgba(var(--rgb), calc(0.1 + 0.8 * var(--glow, 0)))) !important;
 }
 
 .hex {
     position: relative;
-    width: 100%;
-    height: 100%;
-    clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
     display: flex;
     justify-content: center;
     align-items: center;
-    transition: transform 0.15s ease;
+    width: 100%;
+    height: 100%;
+    clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
     background-color: rgba(var(--rgb), calc(0.05 + 0.1 * var(--glow, 0))) !important;
+    transition: transform 0.15s ease;
 }
 
 .hex::after {
@@ -36,7 +49,7 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    animation: screenFlicker 0.15s infinite; 
+    animation: screenFlicker 0.15s infinite;
     background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.4) 50%);
     background-size: 100% 4px;
 }
@@ -70,50 +83,92 @@
     animation: menuSubTextGlitch 20s infinite 0.1s;
 }
 
+/* --- Dropdown --- */
 .sub-menu {
     position: absolute;
-    top: 119px;
+    top: calc(var(--nav-h) + var(--menu-gap));
+    left: 0;
     display: flex;
     flex-direction: column;
+    gap: var(--menu-gap);
 }
 
 .sub-wrapper {
+    width: var(--sub-w);
+    height: var(--sub-h);
     opacity: 0;
     transform: translateY(-20px);
     pointer-events: none;
+    transition:
+        opacity 0.4s ease,
+        transform 0.4s ease;
+    transition-delay: calc(var(--i, 0) * 0.05s);
 }
 
-.h1 { transition-delay: 0.2s; } 
-.h2 { transition-delay: 0.1s; } 
-.h3 { transition-delay: 0s; }
-
-.nav-wrapper:hover .sub-wrapper,
 .nav-wrapper.menu-open .sub-wrapper {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
     pointer-events: auto;
 }
 
-.nav-wrapper:hover .h1, .nav-wrapper.menu-open .h1 { transition-delay: 0.1s; }
-.nav-wrapper:hover .h2, .nav-wrapper.menu-open .h2 { transition-delay: 0.2s; }
-.nav-wrapper:hover .h3, .nav-wrapper.menu-open .h3 { transition-delay: 0.3s; }
-
-.hex-wrapper, .hex {
-    will-change: transform, filter;
-    -webkit-backface-visibility: hidden;
-    backface-visibility: hidden;
+@media (hover: hover) and (pointer: fine) and (min-width: 901px) {
+    .nav-wrapper:hover .sub-wrapper {
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+        transition-delay: calc(var(--i, 0) * 0.05s + 0.04s);
+    }
 }
 
-.hex:hover { transform: none !important; }
-.hex-wrapper:hover { transform: scale(1.05); z-index: 60; }
-
-.hex-wrapper {
-    filter: 
-        drop-shadow(2px 2px 0px var(--shadow-1)) 
-        drop-shadow(-2px -2px 0px var(--shadow-2)) 
-        drop-shadow(0px 0px calc(2px + 15px * var(--glow, 0)) rgba(var(--rgb), calc(0.1 + 0.8 * var(--glow, 0)))) !important;
+.hex-wrapper:hover {
+    transform: scale(1.05);
+    z-index: 60;
 }
 
+/* Subtle marker for the section currently being viewed */
+.hex-wrapper[aria-current="page"] .hex {
+    background-color: rgba(var(--rgb), calc(0.18 + 0.1 * var(--glow, 0))) !important;
+}
+
+/* --- Phone/tablet: open sideways, out of the menu's column --- */
+@media (max-width: 900px) {
+    .sub-menu {
+        top: 0;
+        left: calc(100% + var(--col-gap));
+        flex-direction: row;
+    }
+
+    .sub-wrapper {
+        transform: translateX(-14px);
+    }
+
+    .nav-wrapper.menu-open .sub-wrapper {
+        transform: none;
+    }
+
+    .ja-text {
+        font-size: 1.15rem;
+    }
+
+    .en-text {
+        font-size: 0.58rem;
+        letter-spacing: 1.5px;
+    }
+}
+
+@media (max-width: 600px) {
+    .ja-text {
+        font-size: 1rem;
+        letter-spacing: 1px;
+    }
+
+    .en-text {
+        font-size: 0.52rem;
+        letter-spacing: 1px;
+    }
+}
+
+/* --- Menu text glitch --- */
 @keyframes menuTextGlitch {
     0%, 82% { opacity: 1; transform: skew(0deg); filter: blur(0px); text-shadow: 1.5px 1.5px 0px var(--shadow-1), -1.5px -1.5px 0px var(--shadow-2); }
     83% { transform: translate(-1px, 0.5px); text-shadow: 3px -1px 0px var(--shadow-1), -3px 1.5px 0px var(--shadow-2); }
@@ -140,12 +195,4 @@
     97% { transform: translate(0, 1.5px); text-shadow: 0.5px -1px 0px var(--shadow-1), -0.5px 1px 0px var(--shadow-2); }
     97.5% { transform: translate(0, -1px); text-shadow: 1.5px 2px 0px var(--shadow-1), -1.5px -2px 0px var(--shadow-2); }
     98%, 100% { opacity: 1; transform: translate(0, 0); text-shadow: 1px 1px 0px var(--shadow-1), -1px -1px 0px var(--shadow-2); }
-}
-
-@media (max-width: 900px) {
-    .sub-menu {
-        position: relative;
-        top: 0;
-        margin-top: 10px;
-    }
 }

@@ -6,6 +6,21 @@
     -webkit-tap-highlight-color: transparent;
 }
 
+:root {
+    /* Navigation hex size / column width, overridden at each breakpoint */
+    --nav-col: 140px;
+    --nav-w: 130px;
+    --nav-h: 113px;
+    --sub-w: 130px;
+    --sub-h: 113px;
+    --menu-gap: 6px;
+
+    --gutter-x: clamp(16px, 4vw, 56px);
+    --gutter-y: clamp(20px, 3.5vw, 40px);
+    --col-gap: clamp(16px, 2.2vw, 30px);
+    --row-gap: clamp(20px, 3vw, 35px);
+}
+
 body {
     background-color: #111116;
     color: #ffffff;
@@ -17,63 +32,62 @@ body {
     width: 100%;
 }
 
-/* iOS & Android fixed background stutter/zoom fix */
+/* Fixed grid backdrop (avoids mobile repaint/zoom stutter) */
 body::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -1;
-    background-image: 
+    background-image:
         linear-gradient(rgba(0, 255, 255, 0.05) 1px, transparent 1px),
         linear-gradient(90deg, rgba(0, 255, 255, 0.05) 1px, transparent 1px);
     background-size: 40px 40px;
     pointer-events: none;
 }
 
-/* --- Layout Grid: Aligned Header Row + Content Row --- */
+/* --- Layout: menu | header on the first row, content underneath --- */
 .site-layout {
     display: grid;
-    grid-template-columns: 140px minmax(0, 1fr);
+    grid-template-columns: var(--nav-col) minmax(0, 1fr);
     grid-template-rows: auto 1fr;
-    column-gap: 30px;
-    row-gap: 35px;
-    padding: 40px 4vw 80px 4vw;
+    column-gap: var(--col-gap);
+    row-gap: var(--row-gap);
+    padding: var(--gutter-y) var(--gutter-x) clamp(48px, 6vw, 80px);
     width: 100%;
     min-height: 100vh;
+    min-height: 100dvh;
 }
 
-/* Unwraps children so header and content participate directly in the grid */
-.main-column {
-    display: contents;
-}
-
-/* Row 1, Column 1: Vertically centers the menu hex with the logo title */
 .sidebar-slot {
     grid-column: 1;
     grid-row: 1;
     position: relative;
-    width: 100%;
     display: flex;
     align-items: center;
+    align-self: start;
+    min-width: 0;
 }
 
-/* Row 1, Column 2: Vertically centers the Japanese title lockup with the menu hex */
 .header-slot {
     grid-column: 2;
     grid-row: 1;
-    display: flex;
-    align-items: center;
     position: relative;
     z-index: 10;
-    margin-bottom: 0;
+    display: flex;
+    align-items: center;
+    align-self: start;
+    width: 100%;
+    min-width: 0;
+    min-height: var(--nav-h);
+    transition: margin-top 0.45s cubic-bezier(0.2, 1, 0.3, 1);
 }
 
-/* Row 2, Column 2: Content sits below header, leaving Column 1 free for dropdowns */
-.content-area { 
+.content-area {
     grid-column: 2;
     grid-row: 2;
-    position: relative; 
+    position: relative;
     width: 100%;
+    min-width: 0;
     min-height: 500px;
 }
 
@@ -89,54 +103,70 @@ body::before {
 }
 
 .page-content.active {
-    display: block !important;
-    opacity: 1 !important;
-    transform: translateY(0) !important;
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
 }
 
-/* Shared Flicker Animation */
-@keyframes screenFlicker { 
-    0% { opacity: 0.95; } 
-    50% { opacity: 1; } 
-    100% { opacity: 0.95; } 
+/* Shared flicker used by the hex frames */
+@keyframes screenFlicker {
+    0% { opacity: 0.95; }
+    50% { opacity: 1; }
+    100% { opacity: 0.95; }
 }
 
-/* Responsive Stacking for Mobile / Tablet */
+/* --- Tablet / phone: menu and logo share the top row --- */
 @media (max-width: 900px) {
-    .site-layout {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto auto 1fr;
-        column-gap: 0;
-        row-gap: 20px;
-        padding: 25px 4vw 60px 4vw;
-    }
-
-    .sidebar-slot {
-        grid-column: 1;
-        grid-row: 1;
-        align-items: flex-start;
-    }
-
-    .header-slot {
-        grid-column: 1;
-        grid-row: 2;
-        align-items: flex-start;
+    :root {
+        --nav-col: 112px;
+        --nav-w: 104px;
+        --nav-h: 90px;
+        --sub-w: 104px;
+        --sub-h: 90px;
+        --gutter-y: 24px;
+        --col-gap: 16px;
+        --row-gap: 24px;
     }
 
     .content-area {
-        grid-column: 1;
-        grid-row: 3;
+        grid-column: 1 / -1;
+        grid-row: 2;
         min-height: auto;
+    }
+
+    /* Opening the menu drops the logo below the horizontal sub-menu */
+    .site-layout.menu-open .header-slot {
+        margin-top: calc(var(--sub-h) + var(--menu-gap) * 2);
     }
 }
 
-/* --- Accessibility: visible keyboard focus --- */
+@media (max-width: 600px) {
+    :root {
+        --nav-col: 84px;
+        --nav-w: 76px;
+        --nav-h: 66px;
+        --sub-w: 72px;
+        --sub-h: 62px;
+        --gutter-x: 12px;
+        --col-gap: 8px;
+        --row-gap: 20px;
+    }
+}
+
+@media (max-width: 400px) {
+    :root {
+        --sub-w: 64px;
+        --sub-h: 56px;
+        --gutter-x: 10px;
+    }
+}
+
+/* --- Accessibility --- */
 :focus-visible {
     outline: 2px solid #00ffff;
     outline-offset: 4px;
 }
 
-/* --- Respect the user's reduced-motion preference --- */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
