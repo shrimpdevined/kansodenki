@@ -4,6 +4,18 @@
    are stacked in the same grid cell (no absolute overflow).
    =================================================== */
 
+/* Original desktop type scale. The smaller breakpoints below
+   keep the same proportions but shrink the lockup to fit. */
+:root {
+    --title-ja: clamp(3.6rem, 7.5vw, 5.4rem);
+    --page-ja: clamp(3.6rem, 7.5vw, 5.4rem);
+    --title-en: clamp(0.9rem, 1.6vw, 1.25rem);
+    --page-en: clamp(0.9rem, 1.6vw, 1.25rem);
+    --title-tracking: clamp(8px, 1.4vw, 14px);
+    --title-sep-size: clamp(2.4rem, 5vw, 3.8rem);
+    --title-sep-gap: clamp(8px, 1.5vw, 22px);
+}
+
 .header-bars {
     position: absolute;
     inset: -6px 0;
@@ -64,7 +76,7 @@
     grid-area: 1 / 1;
     display: flex;
     align-items: center;
-    gap: clamp(4px, 1vw, 14px);
+    gap: 0;
     min-width: 0;
     font-weight: inherit;
     white-space: nowrap;
@@ -95,13 +107,14 @@
 
 /* The > separator between the logo and the page name */
 .title-sep {
-    font-size: clamp(1.1rem, 2.8vw, 3.4rem);
+    font-size: var(--title-sep-size);
     font-style: italic;
     font-weight: 900;
     color: #ffffff;
     text-shadow: 3px 3px 0px var(--shadow-1), -3px -3px 0px var(--shadow-2);
     line-height: 1;
     align-self: center;
+    margin: 0 var(--title-sep-gap) 0 5px;
     transform: translateY(-0.12em);
     -webkit-mask-image: repeating-linear-gradient(
         to bottom,
@@ -123,7 +136,7 @@
 /* --- Shared title typography --- */
 .ja-title {
     display: block;
-    font-size: clamp(1.25rem, 6.5vw, 5.4rem);
+    font-size: var(--title-ja);
     font-style: italic;
     font-weight: 900;
     color: #ffffff;
@@ -154,15 +167,16 @@
 
 .en-title {
     display: block;
-    font-size: clamp(0.5rem, 1vw, 1.05rem);
+    font-size: var(--title-en);
     font-style: italic;
     font-weight: 900;
     color: #ffffff;
     text-shadow: 2px 2px 0px var(--shadow-1), -2px -2px 0px var(--shadow-2);
-    letter-spacing: clamp(1px, 0.55vw, 8px);
+    letter-spacing: var(--title-tracking);
     line-height: 1;
     white-space: nowrap;
-    padding: 6px 0;
+    padding: 6px 15px;
+    margin: 1px -15px -6px -15px;
     -webkit-mask-image: repeating-linear-gradient(
         to bottom,
         #000000 0px,
@@ -183,27 +197,21 @@
     animation: subTitleGlitch 20s infinite 0.1s;
 }
 
-/* The page name is one step smaller than the brand */
+/* The page name keeps the same type scale as the brand */
 .page-title .ja-title {
-    font-size: clamp(1.15rem, 5vw, 4.6rem);
+    font-size: var(--page-ja);
 }
 
 .page-title .en-title {
-    font-size: clamp(0.48rem, 0.9vw, 0.95rem);
-    letter-spacing: clamp(1px, 0.45vw, 6px);
-    margin-top: 2px;
+    font-size: var(--page-en);
 }
 
 /* Half a letter-space of optical compensation so centred
    text does not look shifted left by its trailing tracking. */
-.main-title-group .en-title {
-    padding-left: calc(clamp(1px, 0.55vw, 8px) / 2);
-    margin-right: calc(clamp(1px, 0.55vw, 8px) / -2);
-}
-
+.main-title-group .en-title,
 .page-title .en-title {
-    padding-left: calc(clamp(1px, 0.45vw, 6px) / 2);
-    margin-right: calc(clamp(1px, 0.45vw, 6px) / -2);
+    padding-left: calc(15px + var(--title-tracking) / 2);
+    margin-right: calc(-15px - var(--title-tracking) / 2);
 }
 
 /* --- Glitch keyframes (no blur, keeps vector edges crisp) --- */
@@ -240,6 +248,16 @@
 }
 
 @media (max-width: 900px) {
+    :root {
+        --title-ja: clamp(1.6rem, 6.5vw, 4rem);
+        --page-ja: clamp(1.3rem, 5.2vw, 3.2rem);
+        --title-en: clamp(0.65rem, 1.1vw, 0.95rem);
+        --page-en: clamp(0.6rem, 1vw, 0.9rem);
+        --title-tracking: clamp(1.5px, 0.7vw, 6px);
+        --title-sep-size: clamp(1.4rem, 3.2vw, 2.8rem);
+        --title-sep-gap: 8px;
+    }
+
     .title-wrapper {
         padding-left: 0;
     }
@@ -253,7 +271,29 @@
     }
 }
 
+@media (max-width: 600px) {
+    :root {
+        --title-ja: clamp(1.25rem, 6.5vw, 2.6rem);
+        --page-ja: clamp(1.15rem, 5vw, 2.2rem);
+        --title-en: clamp(0.6rem, 1.2vw, 0.85rem);
+        --page-en: clamp(0.55rem, 1vw, 0.8rem);
+        --title-tracking: clamp(1.5px, 0.6vw, 4px);
+        --title-sep-size: clamp(1.1rem, 2.8vw, 1.8rem);
+        --title-sep-gap: 6px;
+    }
+}
+
 @media (max-width: 400px) {
+    :root {
+        --title-ja: 1.3rem;
+        --page-ja: 1.15rem;
+        --title-en: 0.5rem;
+        --page-en: 0.48rem;
+        --title-tracking: 1px;
+        --title-sep-size: 1.1rem;
+        --title-sep-gap: 4px;
+    }
+
     .title-wrapper {
         gap: 6px;
     }

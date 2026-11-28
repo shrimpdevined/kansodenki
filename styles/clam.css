@@ -11,15 +11,15 @@
 }
 
 .clam-gallery .clam-hex {
-    width: 54.8%;
-    height: 45.2%;
+    width: 54.84%;
+    height: 45.23%;
     position: absolute;
-    margin: 0;
+    margin: 0 !important;
 }
 
 .clam-gallery .clam-hex:nth-child(1) { top: 0; left: 0; }
-.clam-gallery .clam-hex:nth-child(2) { top: 22.8%; left: 40.3%; }
-.clam-gallery .clam-hex:nth-child(3) { top: 45.5%; left: 0; }
+.clam-gallery .clam-hex:nth-child(2) { top: 22.77%; left: 40.32%; }
+.clam-gallery .clam-hex:nth-child(3) { top: 45.54%; left: 0; }
 
 .hex-img-text {
     display: flex;

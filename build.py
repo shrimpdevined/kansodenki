@@ -195,7 +195,8 @@ def build_header() -> str:
     </div>
 
     <div class="title-wrapper">
-        <a href="#home" class="main-title-group" aria-label="Kanso Denki — home">
+        <a href="#home" class="main-title-group" aria-label="Kanso Denki — home"
+           style="{palette(PAGES[0])}">
             <span class="ja-title">簡素電気</span>
             <span class="en-title">SIMPLE ELECTRIC</span>
         </a>
